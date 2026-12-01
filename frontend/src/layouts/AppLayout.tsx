@@ -128,7 +128,7 @@ function AppLayout() {
 
                 {/* SIDEBAR */}
 
-                <aside className="hidden w-[260px] shrink-0 flex-col border-r border-slate-800/80 bg-[#050d1c] lg:flex">
+                <aside className="sticky top-0 hidden h-screen w-[260px] shrink-0 flex-col border-r border-slate-800/80 bg-[#050d1c] lg:flex">
 
                     {/* LOGO */}
 
@@ -170,7 +170,7 @@ function AppLayout() {
 
                     {/* MENÚ */}
 
-                    <nav className="flex-1 space-y-1 overflow-y-auto px-4 py-5">
+                    <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-4 py-5">
 
                         {/* PRINCIPAL */}
 
@@ -339,19 +339,19 @@ function AppLayout() {
 
                     {/* CERRAR SESIÓN */}
 
-                    <div className="border-t border-slate-800/80 p-4">
+                    {/* CERRAR SESIÓN */}
 
+                    <div className="shrink-0 border-t border-slate-800/80 bg-[#050d1c] p-4">
                         <button
                             type="button"
                             onClick={handleLogout}
                             className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-300"
                         >
                             <LogOut size={18} />
+
                             Cerrar sesión
                         </button>
-
                     </div>
-
                 </aside>
 
                 {/* PARTE DERECHA */}

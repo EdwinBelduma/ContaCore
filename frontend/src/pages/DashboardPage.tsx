@@ -288,7 +288,7 @@ function DashboardPage() {
     const recentMovements =
         movements.slice(
             0,
-            6,
+            5,
         )
 
     const financialStatus =
@@ -352,12 +352,11 @@ function DashboardPage() {
             {/* FONDO DECORATIVO */}
 
             <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-blue-500/[0.05] blur-3xl" />
+
             <div className="pointer-events-none absolute left-1/3 top-44 h-64 w-64 rounded-full bg-cyan-400/[0.03] blur-3xl" />
 
             <div className="relative">
-                {/* =====================================================
-                    CABECERA
-                ====================================================== */}
+                {/* CABECERA */}
 
                 <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
                     <div>
@@ -464,9 +463,7 @@ function DashboardPage() {
                     </div>
                 )}
 
-                {/* =====================================================
-                    KPI PRINCIPALES
-                ====================================================== */}
+                {/* KPI PRINCIPALES */}
 
                 <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     {/* INGRESOS */}
@@ -661,13 +658,9 @@ function DashboardPage() {
                     </article>
                 </div>
 
-                {/* =====================================================
-                    SALUD FINANCIERA + MÉTRICAS OPERATIVAS
-                ====================================================== */}
+                {/* SALUD FINANCIERA */}
 
                 <div className="mt-5 grid gap-4 lg:grid-cols-[1.25fr_1fr_1fr]">
-                    {/* ESTADO */}
-
                     <article className="rounded-2xl border border-slate-800 bg-[#071329] p-5">
                         <div className="flex items-start justify-between gap-4">
                             <div>
@@ -714,8 +707,6 @@ function DashboardPage() {
                         </div>
                     </article>
 
-                    {/* COBERTURA */}
-
                     <article className="rounded-2xl border border-slate-800 bg-[#071329] p-5">
                         <div className="flex items-start justify-between gap-4">
                             <div>
@@ -742,8 +733,6 @@ function DashboardPage() {
                             Relación entre cuentas por cobrar y cuentas por pagar.
                         </p>
                     </article>
-
-                    {/* BALANCE OBLIGACIONES */}
 
                     <article className="rounded-2xl border border-slate-800 bg-[#071329] p-5">
                         <div className="flex items-start justify-between gap-4">
@@ -779,9 +768,7 @@ function DashboardPage() {
                     </article>
                 </div>
 
-                {/* =====================================================
-                    RENDIMIENTO + OBLIGACIONES
-                ====================================================== */}
+                {/* RENDIMIENTO + OBLIGACIONES */}
 
                 <div className="mt-5 grid gap-5 xl:grid-cols-[1.6fr_1fr]">
                     {/* RENDIMIENTO */}
@@ -820,8 +807,6 @@ function DashboardPage() {
                         </div>
 
                         <div className="p-6">
-                            {/* BARRAS VERTICALES */}
-
                             <div className="grid h-[270px] grid-cols-2 items-end gap-8 rounded-2xl border border-slate-800/80 bg-[#061022] px-8 pb-5 pt-7 sm:gap-16 sm:px-16 lg:px-24">
                                 <div className="flex h-full flex-col justify-end">
                                     <div className="flex flex-1 items-end">
@@ -873,8 +858,6 @@ function DashboardPage() {
                                     </div>
                                 </div>
                             </div>
-
-                            {/* RESUMEN */}
 
                             <div className="mt-5 grid gap-3 sm:grid-cols-3">
                                 <div className="rounded-xl border border-slate-800 bg-[#0a1528] p-4">
@@ -955,8 +938,6 @@ function DashboardPage() {
                         </div>
 
                         <div className="space-y-4 p-6">
-                            {/* POR COBRAR */}
-
                             <button
                                 type="button"
                                 onClick={() =>
@@ -987,8 +968,6 @@ function DashboardPage() {
                                 </div>
                             </button>
 
-                            {/* POR PAGAR */}
-
                             <button
                                 type="button"
                                 onClick={() =>
@@ -1018,8 +997,6 @@ function DashboardPage() {
                                     </div>
                                 </div>
                             </button>
-
-                            {/* VENCIDAS */}
 
                             <div
                                 className={`rounded-xl border p-4 ${
@@ -1072,9 +1049,7 @@ function DashboardPage() {
                     </article>
                 </div>
 
-                {/* =====================================================
-                    MOVIMIENTOS RECIENTES
-                ====================================================== */}
+                {/* MOVIMIENTOS RECIENTES */}
 
                 <article className="mt-5 overflow-hidden rounded-2xl border border-slate-800 bg-[#071329]">
                     <div className="flex flex-col gap-4 border-b border-slate-800 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
@@ -1132,7 +1107,7 @@ function DashboardPage() {
                             </div>
                         </div>
                     ) : (
-                        <div className="divide-y divide-slate-800">
+                        <div className="max-h-[390px] divide-y divide-slate-800 overflow-y-auto">
                             {recentMovements.map(
                                 (
                                     movement,

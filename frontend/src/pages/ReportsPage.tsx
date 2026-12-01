@@ -4,6 +4,7 @@ import {
     CheckCircle2,
     Download,
     FileBarChart,
+    FileSpreadsheet,
     Landmark,
     LoaderCircle,
     Search,
@@ -50,6 +51,14 @@ import {
     exportLedgerReportPdf,
     exportTrialBalancePdf,
 } from '../services/reportPdfService'
+
+import {
+    exportBalanceSheetExcel,
+    exportIncomeStatementExcel,
+    exportJournalReportExcel,
+    exportLedgerReportExcel,
+    exportTrialBalanceExcel,
+} from '../services/reportExcelService'
 
 type ReportType =
     | 'JOURNAL'
@@ -179,6 +188,12 @@ function ReportsPage() {
     const [
         loadingReport,
         setLoadingReport,
+    ] =
+        useState(false)
+
+    const [
+        exportingExcel,
+        setExportingExcel,
     ] =
         useState(false)
 
@@ -316,7 +331,7 @@ function ReportsPage() {
     }
 
     /* =========================================================
-       AYUDAS ESTADO DE RESULTADOS
+       ESTADO DE RESULTADOS - FUNCIONES AUXILIARES
     ========================================================= */
 
     const getIncomeStatementAmount = (
@@ -441,7 +456,7 @@ function ReportsPage() {
         totalExpenses
 
     /* =========================================================
-       AYUDAS BALANCE GENERAL
+       BALANCE GENERAL - FUNCIONES AUXILIARES
     ========================================================= */
 
     const getBalanceSheetAmount = (
@@ -622,11 +637,54 @@ function ReportsPage() {
     }
 
     /* =========================================================
+       CAMBIAR FILTROS
+    ========================================================= */
+
+    const handleReportTypeChange = (
+        type: ReportType,
+    ) => {
+        setReportType(type)
+        clearReports()
+        setError('')
+    }
+
+    const handleFromChange = (
+        value: string,
+    ) => {
+        setFrom(value)
+        clearReports()
+        setError('')
+    }
+
+    const handleToChange = (
+        value: string,
+    ) => {
+        setTo(value)
+        clearReports()
+        setError('')
+    }
+
+    const handleAccountChange = (
+        value: string,
+    ) => {
+        setAccountId(value)
+        clearReports()
+        setError('')
+    }
+
+    /* =========================================================
        CONSULTAR REPORTE
     ========================================================= */
 
     const handleGenerateReport =
         async () => {
+            if (
+                loadingReport ||
+                exportingExcel
+            ) {
+                return
+            }
+
             if (!entity) {
                 setError(
                     'No existe una entidad contable seleccionada.',
@@ -786,39 +844,65 @@ function ReportsPage() {
             }
         }
 
+    /* =========================================================
+       EXPORTAR REPORTE A PDF
+    ========================================================= */
+
     const handleExportPdf = () => {
+        if (
+            loadingReport ||
+            exportingExcel
+        ) {
+            return
+        }
+
         try {
             setError('')
 
-            if (journalReport) {
+            if (
+                reportType === 'JOURNAL' &&
+                journalReport
+            ) {
                 exportJournalReportPdf(
                     journalReport,
                 )
                 return
             }
 
-            if (ledgerReport) {
+            if (
+                reportType === 'LEDGER' &&
+                ledgerReport
+            ) {
                 exportLedgerReportPdf(
                     ledgerReport,
                 )
                 return
             }
 
-            if (trialBalanceReport) {
+            if (
+                reportType === 'TRIAL_BALANCE' &&
+                trialBalanceReport
+            ) {
                 exportTrialBalancePdf(
                     trialBalanceReport,
                 )
                 return
             }
 
-            if (incomeStatementReport) {
+            if (
+                reportType === 'INCOME_STATEMENT' &&
+                incomeStatementReport
+            ) {
                 exportIncomeStatementPdf(
                     incomeStatementReport,
                 )
                 return
             }
 
-            if (balanceSheetReport) {
+            if (
+                reportType === 'BALANCE_SHEET' &&
+                balanceSheetReport
+            ) {
                 exportBalanceSheetPdf(
                     balanceSheetReport,
                 )
@@ -840,14 +924,111 @@ function ReportsPage() {
         }
     }
 
+    /* =========================================================
+       EXPORTAR REPORTE A EXCEL
+    ========================================================= */
+
+    const handleExportExcel =
+        async () => {
+            if (
+                exportingExcel ||
+                loadingReport
+            ) {
+                return
+            }
+
+            try {
+                setError('')
+                setExportingExcel(true)
+
+                if (
+                    reportType === 'JOURNAL' &&
+                    journalReport
+                ) {
+                    await exportJournalReportExcel(
+                        journalReport,
+                    )
+                    return
+                }
+
+                if (
+                    reportType === 'LEDGER' &&
+                    ledgerReport
+                ) {
+                    await exportLedgerReportExcel(
+                        ledgerReport,
+                    )
+                    return
+                }
+
+                if (
+                    reportType === 'TRIAL_BALANCE' &&
+                    trialBalanceReport
+                ) {
+                    await exportTrialBalanceExcel(
+                        trialBalanceReport,
+                    )
+                    return
+                }
+
+                if (
+                    reportType === 'INCOME_STATEMENT' &&
+                    incomeStatementReport
+                ) {
+                    await exportIncomeStatementExcel(
+                        incomeStatementReport,
+                    )
+                    return
+                }
+
+                if (
+                    reportType === 'BALANCE_SHEET' &&
+                    balanceSheetReport
+                ) {
+                    await exportBalanceSheetExcel(
+                        balanceSheetReport,
+                    )
+                    return
+                }
+
+                setError(
+                    'Primero genera un reporte antes de exportarlo.',
+                )
+            } catch (exception) {
+                console.error(
+                    'Error exportando Excel:',
+                    exception,
+                )
+
+                setError(
+                    'No fue posible generar el archivo Excel.',
+                )
+            } finally {
+                setExportingExcel(false)
+            }
+        }
+
+    /* =========================================================
+       VALIDACIONES DE EXPORTACIÓN
+    ========================================================= */
+
     const hasGeneratedReport =
         Boolean(
-            journalReport ||
-            ledgerReport ||
-            trialBalanceReport ||
-            incomeStatementReport ||
-            balanceSheetReport,
+            (reportType === 'JOURNAL' &&
+                journalReport) ||
+            (reportType === 'LEDGER' &&
+                ledgerReport) ||
+            (reportType === 'TRIAL_BALANCE' &&
+                trialBalanceReport) ||
+            (reportType === 'INCOME_STATEMENT' &&
+                incomeStatementReport) ||
+            (reportType === 'BALANCE_SHEET' &&
+                balanceSheetReport),
         )
+
+    const isBusy =
+        loadingReport ||
+        exportingExcel
 
     /* =========================================================
        LOADING
@@ -872,6 +1053,7 @@ function ReportsPage() {
 
     return (
         <section className="px-6 py-7 xl:px-8">
+
             {/* CABECERA */}
 
             <div>
@@ -890,23 +1072,31 @@ function ReportsPage() {
                 </p>
             </div>
 
+            {/* MENSAJE DE ERROR */}
+
             {error && (
                 <div className="mt-6 rounded-xl border border-rose-400/20 bg-rose-500/10 px-5 py-4 text-sm text-rose-300">
                     {error}
                 </div>
             )}
 
-            {/* TIPOS DE REPORTES */}
+            {/* =====================================================
+                TIPOS DE REPORTES
+            ====================================================== */}
 
             <div className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+
+                {/* LIBRO DIARIO */}
+
                 <button
                     type="button"
+                    disabled={isBusy}
                     onClick={() =>
-                        setReportType(
+                        handleReportTypeChange(
                             'JOURNAL',
                         )
                     }
-                    className={`rounded-2xl border p-5 text-left transition ${
+                    className={`rounded-2xl border p-5 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
                         reportType ===
                         'JOURNAL'
                             ? 'border-blue-500/50 bg-blue-500/10'
@@ -927,14 +1117,17 @@ function ReportsPage() {
                     </p>
                 </button>
 
+                {/* LIBRO MAYOR */}
+
                 <button
                     type="button"
+                    disabled={isBusy}
                     onClick={() =>
-                        setReportType(
+                        handleReportTypeChange(
                             'LEDGER',
                         )
                     }
-                    className={`rounded-2xl border p-5 text-left transition ${
+                    className={`rounded-2xl border p-5 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
                         reportType ===
                         'LEDGER'
                             ? 'border-violet-500/50 bg-violet-500/10'
@@ -955,14 +1148,17 @@ function ReportsPage() {
                     </p>
                 </button>
 
+                {/* BALANZA DE COMPROBACIÓN */}
+
                 <button
                     type="button"
+                    disabled={isBusy}
                     onClick={() =>
-                        setReportType(
+                        handleReportTypeChange(
                             'TRIAL_BALANCE',
                         )
                     }
-                    className={`rounded-2xl border p-5 text-left transition ${
+                    className={`rounded-2xl border p-5 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
                         reportType ===
                         'TRIAL_BALANCE'
                             ? 'border-emerald-500/50 bg-emerald-500/10'
@@ -983,14 +1179,17 @@ function ReportsPage() {
                     </p>
                 </button>
 
+                {/* ESTADO DE RESULTADOS */}
+
                 <button
                     type="button"
+                    disabled={isBusy}
                     onClick={() =>
-                        setReportType(
+                        handleReportTypeChange(
                             'INCOME_STATEMENT',
                         )
                     }
-                    className={`rounded-2xl border p-5 text-left transition ${
+                    className={`rounded-2xl border p-5 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
                         reportType ===
                         'INCOME_STATEMENT'
                             ? 'border-cyan-500/50 bg-cyan-500/10'
@@ -1011,14 +1210,17 @@ function ReportsPage() {
                     </p>
                 </button>
 
+                {/* BALANCE GENERAL */}
+
                 <button
                     type="button"
+                    disabled={isBusy}
                     onClick={() =>
-                        setReportType(
+                        handleReportTypeChange(
                             'BALANCE_SHEET',
                         )
                     }
-                    className={`rounded-2xl border p-5 text-left transition ${
+                    className={`rounded-2xl border p-5 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
                         reportType ===
                         'BALANCE_SHEET'
                             ? 'border-amber-500/50 bg-amber-500/10'
@@ -1040,9 +1242,12 @@ function ReportsPage() {
                 </button>
             </div>
 
-            {/* FILTROS */}
+            {/* =====================================================
+                FILTROS
+            ====================================================== */}
 
             <article className="mt-6 rounded-2xl border border-slate-800 bg-[#071329] p-6">
+
                 <div className="flex items-center gap-3">
                     <CalendarDays
                         size={21}
@@ -1067,6 +1272,7 @@ function ReportsPage() {
                 </div>
 
                 <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+
                     {reportType !==
                         'BALANCE_SHEET' && (
                             <div>
@@ -1077,15 +1283,13 @@ function ReportsPage() {
                                 <input
                                     type="date"
                                     value={from}
-                                    onChange={(
-                                        event,
-                                    ) =>
-                                        setFrom(
-                                            event.target
-                                                .value,
+                                    disabled={isBusy}
+                                    onChange={(event) =>
+                                        handleFromChange(
+                                            event.target.value,
                                         )
                                     }
-                                    className="mt-2 w-full rounded-xl border border-slate-800 bg-[#0a1528] px-4 py-3 text-sm text-white outline-none focus:border-blue-500/50"
+                                    className="mt-2 w-full rounded-xl border border-slate-800 bg-[#0a1528] px-4 py-3 text-sm text-white outline-none focus:border-blue-500/50 disabled:opacity-50"
                                 />
                             </div>
                         )}
@@ -1101,15 +1305,13 @@ function ReportsPage() {
                         <input
                             type="date"
                             value={to}
-                            onChange={(
-                                event,
-                            ) =>
-                                setTo(
-                                    event.target
-                                        .value,
+                            disabled={isBusy}
+                            onChange={(event) =>
+                                handleToChange(
+                                    event.target.value,
                                 )
                             }
-                            className="mt-2 w-full rounded-xl border border-slate-800 bg-[#0a1528] px-4 py-3 text-sm text-white outline-none focus:border-blue-500/50"
+                            className="mt-2 w-full rounded-xl border border-slate-800 bg-[#0a1528] px-4 py-3 text-sm text-white outline-none focus:border-blue-500/50 disabled:opacity-50"
                         />
                     </div>
 
@@ -1124,15 +1326,13 @@ function ReportsPage() {
                                     value={
                                         accountId
                                     }
-                                    onChange={(
-                                        event,
-                                    ) =>
-                                        setAccountId(
-                                            event.target
-                                                .value,
+                                    disabled={isBusy}
+                                    onChange={(event) =>
+                                        handleAccountChange(
+                                            event.target.value,
                                         )
                                     }
-                                    className="mt-2 w-full rounded-xl border border-slate-800 bg-[#0a1528] px-4 py-3 text-sm text-white outline-none focus:border-blue-500/50"
+                                    className="mt-2 w-full rounded-xl border border-slate-800 bg-[#0a1528] px-4 py-3 text-sm text-white outline-none focus:border-blue-500/50 disabled:opacity-50"
                                 >
                                     <option value="">
                                         Selecciona una cuenta
@@ -1165,14 +1365,22 @@ function ReportsPage() {
                         )}
                 </div>
 
+                {/* =====================================================
+                    BOTONES DE GENERACIÓN Y EXPORTACIÓN
+                ====================================================== */}
+
                 <div className="mt-6 flex flex-wrap justify-end gap-3">
+
+                    {/* GENERAR REPORTE */}
+
                     <button
                         type="button"
                         onClick={
                             handleGenerateReport
                         }
                         disabled={
-                            loadingReport
+                            isBusy ||
+                            !entity
                         }
                         className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
                     >
@@ -1192,6 +1400,8 @@ function ReportsPage() {
                             : 'Generar reporte'}
                     </button>
 
+                    {/* EXPORTAR PDF */}
+
                     <button
                         type="button"
                         onClick={
@@ -1199,9 +1409,9 @@ function ReportsPage() {
                         }
                         disabled={
                             !hasGeneratedReport ||
-                            loadingReport
+                            isBusy
                         }
-                        className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-sm font-bold text-emerald-300 transition hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-5 py-3 text-sm font-bold text-rose-300 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <Download
                             size={18}
@@ -1209,15 +1419,45 @@ function ReportsPage() {
 
                         Exportar PDF
                     </button>
+
+                    {/* EXPORTAR EXCEL */}
+
+                    <button
+                        type="button"
+                        onClick={
+                            handleExportExcel
+                        }
+                        disabled={
+                            !hasGeneratedReport ||
+                            isBusy
+                        }
+                        className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-sm font-bold text-emerald-300 transition hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        {exportingExcel ? (
+                            <LoaderCircle
+                                size={18}
+                                className="animate-spin"
+                            />
+                        ) : (
+                            <FileSpreadsheet
+                                size={18}
+                            />
+                        )}
+
+                        {exportingExcel
+                            ? 'Exportando...'
+                            : 'Exportar Excel'}
+                    </button>
                 </div>
             </article>
 
             {/* =====================================================
-          LIBRO DIARIO
-      ====================================================== */}
+                LIBRO DIARIO
+            ====================================================== */}
 
             {journalReport && (
                 <article className="mt-7 overflow-hidden rounded-2xl border border-slate-800 bg-[#071329]">
+
                     <div className="border-b border-slate-800 px-6 py-5">
                         <h3 className="text-lg font-bold">
                             Libro Diario
@@ -1243,6 +1483,7 @@ function ReportsPage() {
                                 className="border-b border-slate-800"
                             >
                                 <div className="bg-slate-900/30 px-6 py-4">
+
                                     <p className="font-bold">
                                         {
                                             entry.description
@@ -1261,8 +1502,10 @@ function ReportsPage() {
 
                                 <div className="overflow-x-auto">
                                     <table className="w-full min-w-[700px]">
+
                                         <thead>
                                         <tr className="border-b border-slate-800 text-xs uppercase text-slate-500">
+
                                             <th className="px-6 py-3 text-left">
                                                 Cuenta
                                             </th>
@@ -1289,6 +1532,7 @@ function ReportsPage() {
                                                     className="border-b border-slate-800/50"
                                                 >
                                                     <td className="px-6 py-4">
+
                                                         <p className="font-semibold">
                                                             {
                                                                 line.accountCode
@@ -1363,11 +1607,12 @@ function ReportsPage() {
             )}
 
             {/* =====================================================
-          LIBRO MAYOR
-      ====================================================== */}
+                LIBRO MAYOR
+            ====================================================== */}
 
             {ledgerReport && (
                 <article className="mt-7 overflow-hidden rounded-2xl border border-slate-800 bg-[#071329]">
+
                     <div className="border-b border-slate-800 p-6">
                         <h3 className="text-lg font-bold">
                             Libro Mayor
@@ -1385,6 +1630,7 @@ function ReportsPage() {
                     </div>
 
                     <div className="grid gap-4 border-b border-slate-800 p-6 md:grid-cols-4">
+
                         <div>
                             <p className="text-sm text-slate-500">
                                 Saldo inicial
@@ -1436,8 +1682,10 @@ function ReportsPage() {
 
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[850px]">
+
                             <thead>
                             <tr className="border-b border-slate-800 text-xs uppercase text-slate-500">
+
                                 <th className="px-6 py-4 text-left">
                                     Fecha
                                 </th>
@@ -1515,12 +1763,14 @@ function ReportsPage() {
             )}
 
             {/* =====================================================
-          BALANZA DE COMPROBACIÓN
-      ====================================================== */}
+                BALANZA DE COMPROBACIÓN
+            ====================================================== */}
 
             {trialBalanceReport && (
                 <article className="mt-7 overflow-hidden rounded-2xl border border-slate-800 bg-[#071329]">
+
                     <div className="flex items-center justify-between border-b border-slate-800 p-6">
+
                         <div>
                             <h3 className="text-lg font-bold">
                                 Balanza de Comprobación
@@ -1539,19 +1789,21 @@ function ReportsPage() {
 
                         {trialBalanceReport.balanced && (
                             <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-4 py-2 text-sm font-bold text-emerald-300">
-                <CheckCircle2
-                    size={16}
-                />
+                                <CheckCircle2
+                                    size={16}
+                                />
 
-                Balanceada
-              </span>
+                                Balanceada
+                            </span>
                         )}
                     </div>
 
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[950px]">
+
                             <thead>
                             <tr className="border-b border-slate-800 text-xs uppercase text-slate-500">
+
                                 <th className="px-6 py-4 text-left">
                                     Código
                                 </th>
@@ -1632,11 +1884,12 @@ function ReportsPage() {
             )}
 
             {/* =====================================================
-          ESTADO DE RESULTADOS
-      ====================================================== */}
+                ESTADO DE RESULTADOS
+            ====================================================== */}
 
             {incomeStatementReport && (
                 <article className="mt-7 overflow-hidden rounded-2xl border border-slate-800 bg-[#071329]">
+
                     <div className="border-b border-slate-800 p-6">
                         <h3 className="text-xl font-black">
                             Estado de Resultados
@@ -1654,7 +1907,11 @@ function ReportsPage() {
                     </div>
 
                     <div className="grid gap-6 p-6 lg:grid-cols-2">
+
+                        {/* INGRESOS */}
+
                         <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-5">
+
                             <h4 className="text-lg font-bold text-emerald-300">
                                 Ingresos
                             </h4>
@@ -1689,12 +1946,12 @@ function ReportsPage() {
                                                 </div>
 
                                                 <span className="font-bold text-emerald-300">
-                          {formatCurrency(
-                              getIncomeStatementAmount(
-                                  account,
-                              ),
-                          )}
-                        </span>
+                                                    {formatCurrency(
+                                                        getIncomeStatementAmount(
+                                                            account,
+                                                        ),
+                                                    )}
+                                                </span>
                                             </div>
                                         ),
                                     )
@@ -1702,24 +1959,29 @@ function ReportsPage() {
                             </div>
 
                             <div className="mt-5 flex items-center justify-between border-t border-emerald-500/20 pt-4">
-                <span className="font-bold">
-                  Total ingresos
-                </span>
+
+                                <span className="font-bold">
+                                    Total ingresos
+                                </span>
 
                                 <span className="text-xl font-black text-emerald-300">
-                  {formatCurrency(
-                      totalIncome,
-                  )}
-                </span>
+                                    {formatCurrency(
+                                        totalIncome,
+                                    )}
+                                </span>
                             </div>
                         </div>
 
+                        {/* GASTOS */}
+
                         <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-5">
+
                             <h4 className="text-lg font-bold text-rose-300">
                                 Gastos
                             </h4>
 
                             <div className="mt-5 space-y-3">
+
                                 {expenseAccounts.length ===
                                 0 ? (
                                     <p className="text-sm text-slate-500">
@@ -1736,6 +1998,7 @@ function ReportsPage() {
                                                 }
                                                 className="flex items-center justify-between border-b border-slate-800/70 pb-3"
                                             >
+
                                                 <p className="font-semibold">
                                                     {
                                                         account.accountCode
@@ -1747,12 +2010,12 @@ function ReportsPage() {
                                                 </p>
 
                                                 <span className="font-bold text-rose-300">
-                          {formatCurrency(
-                              getIncomeStatementAmount(
-                                  account,
-                              ),
-                          )}
-                        </span>
+                                                    {formatCurrency(
+                                                        getIncomeStatementAmount(
+                                                            account,
+                                                        ),
+                                                    )}
+                                                </span>
                                             </div>
                                         ),
                                     )
@@ -1760,21 +2023,26 @@ function ReportsPage() {
                             </div>
 
                             <div className="mt-5 flex items-center justify-between border-t border-rose-500/20 pt-4">
-                <span className="font-bold">
-                  Total gastos
-                </span>
+
+                                <span className="font-bold">
+                                    Total gastos
+                                </span>
 
                                 <span className="text-xl font-black text-rose-300">
-                  {formatCurrency(
-                      totalExpenses,
-                  )}
-                </span>
+                                    {formatCurrency(
+                                        totalExpenses,
+                                    )}
+                                </span>
                             </div>
                         </div>
                     </div>
 
+                    {/* RESULTADO DEL PERÍODO */}
+
                     <div className="border-t border-slate-800 bg-slate-900/30 p-6">
+
                         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+
                             <div>
                                 <p className="text-sm text-slate-500">
                                     Resultado del período
@@ -1804,12 +2072,14 @@ function ReportsPage() {
             )}
 
             {/* =====================================================
-          BALANCE GENERAL
-      ====================================================== */}
+                BALANCE GENERAL
+            ====================================================== */}
 
             {balanceSheetReport && (
                 <article className="mt-7 overflow-hidden rounded-2xl border border-slate-800 bg-[#071329]">
+
                     <div className="flex flex-col gap-3 border-b border-slate-800 p-6 md:flex-row md:items-center md:justify-between">
+
                         <div>
                             <h3 className="text-xl font-black">
                                 Balance General
@@ -1831,16 +2101,18 @@ function ReportsPage() {
                                     : 'bg-rose-500/10 text-rose-300'
                             }`}
                         >
-              {balanceSheetBalanced
-                  ? 'Balanceado'
-                  : 'No balanceado'}
-            </span>
+                            {balanceSheetBalanced
+                                ? 'Balanceado'
+                                : 'No balanceado'}
+                        </span>
                     </div>
 
                     <div className="grid gap-6 p-6 xl:grid-cols-3">
+
                         {/* ACTIVOS */}
 
                         <div className="rounded-2xl border border-blue-500/20 bg-blue-500/5 p-5">
+
                             <h4 className="text-lg font-bold text-blue-300">
                                 Activos
                             </h4>
@@ -1856,15 +2128,15 @@ function ReportsPage() {
                                             }
                                             className="flex justify-between border-b border-slate-800 pb-3"
                                         >
-                      <span>
-                        {
-                            account.accountCode
-                        }{' '}
-                          -{' '}
-                          {
-                              account.accountName
-                          }
-                      </span>
+                                            <span>
+                                                {
+                                                    account.accountCode
+                                                }{' '}
+                                                -{' '}
+                                                {
+                                                    account.accountName
+                                                }
+                                            </span>
 
                                             <strong>
                                                 {formatCurrency(
@@ -1879,6 +2151,7 @@ function ReportsPage() {
                             </div>
 
                             <div className="mt-5 flex justify-between border-t border-blue-500/20 pt-4">
+
                                 <strong>
                                     Total activos
                                 </strong>
@@ -1894,6 +2167,7 @@ function ReportsPage() {
                         {/* PASIVOS */}
 
                         <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5">
+
                             <h4 className="text-lg font-bold text-amber-300">
                                 Pasivos
                             </h4>
@@ -1909,15 +2183,15 @@ function ReportsPage() {
                                             }
                                             className="flex justify-between border-b border-slate-800 pb-3"
                                         >
-                      <span>
-                        {
-                            account.accountCode
-                        }{' '}
-                          -{' '}
-                          {
-                              account.accountName
-                          }
-                      </span>
+                                            <span>
+                                                {
+                                                    account.accountCode
+                                                }{' '}
+                                                -{' '}
+                                                {
+                                                    account.accountName
+                                                }
+                                            </span>
 
                                             <strong>
                                                 {formatCurrency(
@@ -1932,6 +2206,7 @@ function ReportsPage() {
                             </div>
 
                             <div className="mt-5 flex justify-between border-t border-amber-500/20 pt-4">
+
                                 <strong>
                                     Total pasivos
                                 </strong>
@@ -1947,6 +2222,7 @@ function ReportsPage() {
                         {/* PATRIMONIO */}
 
                         <div className="rounded-2xl border border-violet-500/20 bg-violet-500/5 p-5">
+
                             <h4 className="text-lg font-bold text-violet-300">
                                 Patrimonio
                             </h4>
@@ -1962,15 +2238,15 @@ function ReportsPage() {
                                             }
                                             className="flex justify-between border-b border-slate-800 pb-3"
                                         >
-                      <span>
-                        {
-                            account.accountCode
-                        }{' '}
-                          -{' '}
-                          {
-                              account.accountName
-                          }
-                      </span>
+                                            <span>
+                                                {
+                                                    account.accountCode
+                                                }{' '}
+                                                -{' '}
+                                                {
+                                                    account.accountName
+                                                }
+                                            </span>
 
                                             <strong>
                                                 {formatCurrency(
@@ -1985,6 +2261,7 @@ function ReportsPage() {
                             </div>
 
                             <div className="mt-5 flex justify-between border-t border-violet-500/20 pt-4">
+
                                 <strong>
                                     Total patrimonio
                                 </strong>
@@ -1998,7 +2275,10 @@ function ReportsPage() {
                         </div>
                     </div>
 
+                    {/* RESUMEN DEL BALANCE */}
+
                     <div className="grid gap-4 border-t border-slate-800 bg-slate-900/30 p-6 md:grid-cols-2">
+
                         <div>
                             <p className="text-sm text-slate-500">
                                 Total Activos
@@ -2026,7 +2306,9 @@ function ReportsPage() {
                 </article>
             )}
 
-            {/* SIN REPORTE */}
+            {/* =====================================================
+                SIN REPORTE
+            ====================================================== */}
 
             {!journalReport &&
                 !ledgerReport &&
@@ -2035,6 +2317,7 @@ function ReportsPage() {
                 !balanceSheetReport &&
                 !loadingReport && (
                     <div className="mt-7 rounded-2xl border border-dashed border-slate-700 bg-[#071329]/40 px-6 py-14 text-center">
+
                         <FileBarChart
                             size={38}
                             className="mx-auto text-slate-600"
@@ -2049,6 +2332,7 @@ function ReportsPage() {
                         </p>
                     </div>
                 )}
+
         </section>
     )
 }
